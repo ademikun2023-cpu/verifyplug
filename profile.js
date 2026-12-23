@@ -56,11 +56,11 @@
     const deviceId = getDeviceId();
 
     function getVendorStatus(s) {
-      if (s >= 90) return { label: "Highly Recommended", className: "status-recommended", icon: "fa-award" };
-      if (s >= 70) return { label: "Trusted Vendor", className: "status-trusted", icon: "fa-circle-check" };
-      if (s >= 50) return { label: "Normal Vendor", className: "status-normal", icon: "fa-circle" };
-      if (s >= 21) return { label: "Risky Vendor", className: "status-weak", icon: "fa-triangle-exclamation" };
-      return { label: "Banned Vendor", className: "status-banned", icon: "fa-ban" };
+      if (s >= 90) return { label: "Highly Recommended", className: "status-recommended", icon: "BadgeCheck" };
+      if (s >= 70) return { label: "Trusted Vendor", className: "status-trusted", icon: "CircleCheck" };
+      if (s >= 50) return { label: "Normal Vendor", className: "status-normal", icon: "Info" };
+      if (s >= 21) return { label: "Risky Vendor", className: "status-weak", icon: "TriangleAlert" };
+      return { label: "Banned Vendor", className: "status-banned", icon: "Ban" };
     }
 
     function card(html) { return `<div class="card reveal">${html}</div>`; }
@@ -82,9 +82,9 @@
 
     function socialIcons(s) {
       const L = buildSocialLinks(s || {});
-      const map = [["whatsapp","fa-whatsapp"],["instagram","fa-instagram"],["tiktok","fa-tiktok"],["x","fa-x-twitter"]];
+      const map = [["whatsapp","WhatsApp"],["instagram","Instagram"],["tiktok","TikTok"],["x","X"]];
       const items = map.filter(([k]) => L[k])
-        .map(([k,ic]) => `<a class="social-link" href="${L[k]}" target="_blank" rel="noopener noreferrer" aria-label="${k}"><i class="fa-brands ${ic}"></i></a>`)
+        .map(([k,label]) => `<a class="social-link" href="${L[k]}" target="_blank" rel="noopener noreferrer">${label} <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ArrowUpRight"></use></svg></a>`)
         .join("");
       return items ? `<div class="socials">${items}</div>` : "";
     }
@@ -187,17 +187,17 @@
 
       const avatarInner = d.photoURL
         ? `<img src="${escapeHtml(d.photoURL)}" alt="${escapeHtml(d.name) || "Vendor"}">`
-        : `<i class="fa-solid fa-store fb"></i>`;
+        : `<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Store"></use></svg>`;
 
       // BANNED — warn the buyer loudly (no review form for banned vendors)
       if (d.banned === true) {
         box.innerHTML = `
-          <div class="v-panel v-hero reveal">
+          <div class="v-panel v-hero restricted reveal">
             <div class="trust-avatar" style="--p:${trust}">
               <div class="trust-avatar-inner">${avatarInner}</div>
             </div>
             <div class="badges" style="justify-content:center;margin-bottom:10px;">
-              <span class="status-banned"><i class="fa-solid fa-ban"></i> Restricted</span>
+              <span class="status-banned"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Ban"></use></svg> Restricted</span>
             </div>
             <h1>${escapeHtml(d.name) || "This vendor"}</h1>
             <p style="color:var(--red);font-weight:500;margin-top:8px;">
@@ -224,8 +224,8 @@
             reviewsHtml += `
               <div class="review">
                 <div class="review-top">
-                  <span class="rating-pill"><i class="fa-solid fa-star"></i> ${Number(rv.rating) || 0}/10</span>
-                  ${rv.verifiedPurchase ? `<span class="rev-verified"><i class="fa-solid fa-circle-check"></i> Verified</span>` : ""}
+                  <span class="rating-pill"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Star"></use></svg> ${Number(rv.rating) || 0}/10</span>
+                  ${rv.verifiedPurchase ? `<span class="rev-verified"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#CircleCheck"></use></svg> Verified</span>` : ""}
                 </div>
                 <p class="rp">${escapeHtml(rv.pros) || "—"}</p>
                 ${rv.cons ? `<p class="rc">${escapeHtml(rv.cons)}</p>` : ""}
@@ -235,42 +235,45 @@
       } catch (e) { reviewsHtml = `<p role="status">Reviews couldn’t load. Please refresh to try again.</p>`; }
 
       box.innerHTML = `
+        <div class="profile-side">
         <div class="v-panel v-hero reveal">
           <div class="trust-avatar" style="--p:${trust}">
             <div class="trust-avatar-inner">${avatarInner}</div>
           </div>
-          <div class="trust-pct"><i class="fa-solid fa-shield-halved"></i> ${trust}% trust score</div>
+          <div class="trust-pct"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ShieldCheck"></use></svg> ${trust}% trust score</div>
           <h1>${escapeHtml(d.name) || "Vendor"}</h1>
           <div class="badges" style="justify-content:center;">
-            <span class="${status.className}"><i class="fa-solid ${status.icon}"></i> ${status.label}</span>
-            ${verified ? `<span class="verified-badge"><i class="fa-solid fa-circle-check"></i> Verified</span>` : ""}
+            <span class="${status.className}"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#${status.icon}"></use></svg> ${status.label}</span>
+            ${verified ? `<span class="verified-badge"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#CircleCheck"></use></svg> Verified</span>` : ""}
           </div>
         </div>
 
-        <div class="v-panel reveal">
-          <div class="v-panel-head"><span class="eyebrow">Vendor details</span></div>
+        <div class="v-panel reveal profile-details">
+          <h2>Vendor details</h2>
           <div class="info-row">
-            <div class="chip"><i class="fa-solid fa-tag"></i></div>
+            <div class="chip"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Tag"></use></svg></div>
             <div class="meta"><span class="rl">Category</span><span class="rv">${escapeHtml(d.category) || "—"}</span></div>
           </div>
           <div class="info-row">
-            <div class="chip"><i class="fa-solid fa-location-dot"></i></div>
+            <div class="chip"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#MapPin"></use></svg></div>
             <div class="meta"><span class="rl">Location</span><span class="rv">${escapeHtml(d.location) || "—"}</span></div>
           </div>
           <div class="info-row">
-            <div class="chip"><i class="fa-solid fa-star"></i></div>
+            <div class="chip"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Star"></use></svg></div>
             <div class="meta"><span class="rl">Average rating</span><span class="rv">${reviewCount ? (totalRating / reviewCount).toFixed(1) : "—"}/10 · ${reviewCount} review${reviewCount === 1 ? "" : "s"}</span></div>
           </div>
           ${socialIcons(d.socials)}
         </div>
+        </div>
+        <div class="profile-feed">
 
         <div class="v-panel reveal">
-          <div class="v-panel-head"><span class="eyebrow">Reviews</span><span class="topbar-tag">${reviewCount}</span></div>
+          <div class="v-panel-head"><h2><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#MessagesSquare"></use></svg> Buyer reviews</h2><span class="review-count">${reviewCount}</span></div>
           ${reviewsHtml}
         </div>
 
         <div class="v-panel reveal">
-          <div class="v-panel-head"><span class="eyebrow">Write a review</span></div>
+          <h2><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Pencil"></use></svg> Write a review</h2>
           <label for="revRating">Rating</label>
           <select id="revRating">${ratingOptions()}</select>
           <label for="revPros" style="margin-top:10px;">What was good?</label>
@@ -286,16 +289,17 @@
           <button id="profileReviewSubmit" onclick="submitProfileReview()" style="margin-top:14px;">Post review</button>
 
           <p id="verifyPrompt" style="display:none;margin-top:12px;font-size:14px;color:var(--muted);">
-            <i class="fa-solid fa-lock" style="color:var(--gold-deep);margin-right:4px;"></i>
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#LockKeyhole"></use></svg>
             Bought from this vendor? <a href="auth.html" style="color:var(--gold-deep);font-weight:600;">Sign in to leave a verified review</a>
           </p>
         </div>
 
         <div class="v-panel reveal" style="text-align:center;">
-          <i class="fa-solid fa-shield-halved" style="font-size:26px;color:var(--gold-deep);"></i>
+          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ShieldCheck"></use></svg>
           <h3 style="margin-top:10px;">About to buy from someone?</h3>
           <p style="margin:6px 0 0;">Check any vendor’s trust score before you pay.</p>
-          <a href="auth.html" class="btn" style="margin-top:16px;">Verify a vendor</a>
+          <a href="auth.html" class="btn" style="margin-top:16px;">Check a vendor <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ArrowUpRight"></use></svg></a>
+        </div>
         </div>
       `;
 

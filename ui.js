@@ -7,8 +7,8 @@
   function setMode(next) {
     mode = next;
     document.querySelectorAll('[data-auth-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.authMode === mode)));
-    document.getElementById('authTitle').textContent = mode === 'signup' ? 'A good place to start.' : 'Welcome back.';
-    document.getElementById('authDescription').textContent = mode === 'signup' ? 'Create an account for your next purchase or your business.' : 'Sign in to pick up where you left off.';
+    document.getElementById('authTitle').textContent = mode === 'signup' ? 'Create your account.' : 'Welcome back.';
+    document.getElementById('authDescription').textContent = mode === 'signup' ? 'Start checking vendors or set up your business.' : 'Sign in to pick up where you left off.';
     document.getElementById('roleField').hidden = mode !== 'signup';
     document.getElementById('passwordHelp').hidden = mode !== 'signup';
     document.getElementById('passwordInput').autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
@@ -34,7 +34,6 @@
     document.getElementById('passwordToggle').addEventListener('click', event => {
       const input = document.getElementById('passwordInput');
       const show = input.type === 'password'; input.type = show ? 'text' : 'password';
-      event.currentTarget.textContent = show ? 'Hide' : 'Show';
       event.currentTarget.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
       event.currentTarget.setAttribute('aria-pressed', String(show));
     });
@@ -65,4 +64,19 @@
       else { document.body.classList.remove('modal-open'); returnFocus?.focus(); }
     }).observe(modal, {attributes:true, attributeFilter:['style']});
   });
+
+  // Keep the section links usable even when a vendor's dashboard is rendered later.
+  const nav = document.querySelector('.side nav');
+  if (nav) {
+    const links = [...nav.querySelectorAll('a')];
+    function markSection() {
+      const current = links.find(link => link.hash === location.hash) || links[0];
+      for (const link of links) {
+        if (link === current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    }
+    window.addEventListener('hashchange', markSection);
+    markSection();
+  }
 })();

@@ -1,0 +1,41 @@
+.auth-layout { width:min(1180px,calc(100% - 56px)); margin:12px auto 40px; display:grid; grid-template-columns:1fr 1fr; gap:5%; align-items:center }
+.auth-story { position:relative; isolation:isolate; color:var(--surface); overflow:hidden; border-radius:28px; background:var(--ink); padding:clamp(28px,4vw,55px); display:flex; align-items:end; min-height:clamp(600px,calc(100svh - 150px),800px); height:100% }
+.auth-story::before, .auth-story img { position:absolute; inset:0; width:100%; height:100%; z-index:-1 }
+.auth-story img { object-fit:cover; object-position:66% center; z-index:-2 }
+.auth-story::before { content:""; background:linear-gradient(transparent 25%,#22251f22 43%,#22251fee 100%) }
+.auth-story p { color:var(--surface); font-size:16px }
+.auth-story .eyebrow { color:var(--gold-soft); font-size:12px }
+.auth-story h1 { color:inherit; margin:20px 0; font-size:clamp(38px,4.1vw,60px) }
+.auth-story em { color:var(--gold-line) }
+.auth-panel { width:min(100%,410px); justify-self:center; padding:26px 0 }
+.segmented { display:flex; background:var(--surface-3); padding:4px; border-radius:99px; margin-bottom:36px }
+.segmented button { margin:0; padding:10px; min-height:43px; font-size:14px; border:none; background:none; color:var(--muted) }
+.segmented button[aria-pressed=true] { background:var(--surface); box-shadow:0 2px 6px #22251f0d; color:var(--text) }
+.auth-panel h2 { font-size:clamp(38px,3.7vw,50px); margin-bottom:10px }
+.auth-panel form { margin-top:28px }
+.auth-panel input { min-height:50px }
+.input-shell { position:relative }
+.input-shell input { padding-left:45px }
+.input-shell > .icon { position:absolute; left:15px; top:16px; color:var(--muted) }
+.password-field input { padding-right:54px }
+#passwordToggle { position:absolute; right:4px; top:2px; width:44px; padding:0; background:none; color:var(--muted); border:0; margin:0 }
+#passwordToggle[aria-pressed=true] .icon:first-child, #passwordToggle[aria-pressed=false] .icon:last-child { display:none }
+.field-note { font-size:12px; margin-top:8px }
+fieldset { min-width:0; border:0; margin-top:20px }
+legend { margin:0 0 8px }
+.role-options { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+.role-options label { position:relative; cursor:pointer; border:1px solid var(--border-strong); padding:14px; margin:0; border-radius:14px; background:var(--surface) }
+.role-options label:has(input:checked) { background:var(--gold-soft); border-color:var(--gold) }
+.role-options .icon { margin-right:7px; color:var(--gold-deep) }
+.role-options small { display:block; font-weight:400; color:var(--muted); margin-top:7px; line-height:1.4 }
+.role-options input { position:absolute; top:16px; right:12px; width:15px; height:15px; min-height:0; accent-color:var(--gold-deep) }
+#authSubmit { min-height:50px; margin-top:24px }
+@media(max-width:800px) {
+  .auth-layout { display:block; width:auto; margin:0 20px }
+  .auth-story { display:none }
+  .auth-panel { margin:auto; padding:32px 0 52px }
+  .auth-panel:has(#roleField:not([hidden])) { padding-top:16px }
+  .segmented { margin-bottom:28px }
+  .role-options label { padding:12px }
+  .role-options input { right:9px; top:14px }
+}

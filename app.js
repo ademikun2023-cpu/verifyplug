@@ -499,7 +499,7 @@ window.searchVendor = async () => {
   if (snap.empty) {
     result.innerHTML = `
       <div class="card">
-        <p>No vendor found.</p>
+        <h3>No vendor found</h3><p>Check the number with the seller and try again.</p>
       </div>
     `;
     return;
@@ -535,7 +535,7 @@ window.searchVendor = async () => {
         <div class="vendor-actions">
           <a class="btn" href="v.html?id=${encodeURIComponent(docItem.id)}">View profile</a>
           ${!data.banned && trustScore > 20 ? `<button onclick="openReviewModal('${docItem.id}')" class="btn-secondary">Add review</button>` : `<span class="status-banned">Do not send money to this vendor.</span>`}
-          <button onclick="viewReviews('${docItem.id}')" class="btn-secondary">View Reviews</button>
+          <button onclick="viewReviews('${docItem.id}')" class="btn-secondary">View reviews</button>
         </div>
       </div>
     `;
@@ -734,30 +734,33 @@ window.loadVendorDashboard = async function () {
     const codes = Array.isArray(data.purchaseCodes) ? data.purchaseCodes : [];
     const codesHtml = codes.length ? codes.slice().reverse().map(c => `
       <div class="code-pill"><span class="code">${escapeHtml(c)}</span>
-        <button class="code-copy" onclick="${inlineCall("copyCode", c)}">Copy</button></div>`).join("")
-      : '<div class="empty-state"><h3>Your next sale starts here.</h3><p>Generate a purchase code after a sale and share it with your buyer.</p></div>';
+        <button class="code-copy" onclick="${inlineCall("copyCode", c)}"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Copy"></use></svg> Copy</button></div>`).join("")
+      : '<div class="empty-state"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#PackageCheck"></use></svg><h3>No purchase codes yet</h3><p>Generate a purchase code after a sale and share it with your buyer.</p></div>';
     document.getElementById("vendorDashboard").innerHTML = `
-      <section class="business-overview">
-        <div class="business-identity"><span class="eyebrow">Your business</span>
+      <section class="business-overview reveal">
+        <div class="business-identity">
+          <div class="business-mark">${data.photoURL ? `<img src="${escapeHtml(data.photoURL)}" alt="">` : '<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Store"></use></svg>'}</div>
+          <div>
           <h2>${escapeHtml(data.name)}</h2><p>${escapeHtml(data.category) || "Independent business"} · ${escapeHtml(data.location) || "Location not added"}</p>
           <div class="badges"><span class="${status.className}">${status.label}</span>
           <span class="${data.verified ? "status-paid" : "status-unpaid"}">${data.verified ? "Premium member" : "Free member"}</span></div>
           <a class="text-link" href="v.html?id=${encodeURIComponent(docItem.id)}">View public profile <span aria-hidden="true"><svg class="arrow-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+          </div>
         </div>
         <div class="score-summary"><div class="trust-ring" style="--p:${trustScore}"><div class="inner"><b>${trustScore}%</b><span>Trust score</span></div></div><p>Read alongside buyer reviews.</p></div>
       </section>
-      <div class="metric-strip">
-        <div><span>Buyer rating</span><strong>${Number(data.averageRating) || 0}<small> / 10</small></strong></div>
-        <div><span>Profile searches</span><strong>${Number(data.searchCount) || 0}</strong></div>
-        <div><span>Codes remaining</span><strong>${remainingCodes}<small> / ${maxCodes} this month</small></strong></div>
+      <div class="metric-strip reveal">
+        <div><span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Star"></use></svg> Buyer rating</span><strong>${Number(data.averageRating) || 0}<small> / 10</small></strong></div>
+        <div><span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Search"></use></svg> Profile searches</span><strong>${Number(data.searchCount) || 0}</strong></div>
+        <div><span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Ticket"></use></svg> Codes remaining</span><strong>${remainingCodes}<small> / ${maxCodes} this month</small></strong></div>
       </div>
-      <div class="workspace-columns">
-        <section class="card codes-panel"><div class="section-heading"><div><span class="eyebrow">After the sale</span><h2>Purchase codes</h2></div>
-          <button onclick="generatePurchaseCode('${docItem.id}')" ${remainingCodes === 0 ? "disabled" : ""}>Generate code</button></div>
+      <div class="workspace-columns reveal">
+        <section id="codes" class="card codes-panel"><div class="section-heading"><h2><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Ticket"></use></svg> Purchase codes</h2>
+          <button onclick="generatePurchaseCode('${docItem.id}')" ${remainingCodes === 0 ? "disabled" : ""}><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Plus"></use></svg> Generate code</button></div>
           <p>Give buyers a code to link their review to a purchase.</p><div class="codes-list">${codesHtml}</div></section>
-        <aside class="card account-panel"><span class="eyebrow">Manage your profile</span><h2>Business details</h2>
+        <aside id="details" class="card account-panel"><h2><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Store"></use></svg> Business details</h2>
           <dl class="detail-list"><div><dt>Phone</dt><dd>${escapeHtml(data.phone)}</dd></div><div><dt>Location</dt><dd>${escapeHtml(data.location)}</dd></div></dl>
-          <div class="vendor-actions"><button onclick="openEditProfile('${docItem.id}')" class="btn-secondary">Edit profile</button><button onclick="copyLink('${docItem.id}')" class="btn-secondary">Copy profile link</button><button onclick="viewReviews('${docItem.id}')" class="btn-secondary">Read reviews</button></div>
+          <div class="vendor-actions"><button onclick="openEditProfile('${docItem.id}')" class="btn-secondary"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Pencil"></use></svg> Edit profile</button><button onclick="copyLink('${docItem.id}')" class="btn-secondary"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Share2"></use></svg> Copy profile link</button><button onclick="viewReviews('${docItem.id}')" class="btn-secondary"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#MessagesSquare"></use></svg> Read reviews</button></div>
           ${!data.verified ? `<div class="membership-note"><h3>More room for your business.</h3><p>Premium increases your monthly purchase-code allowance to 60.</p><button onclick="${inlineCall("payForVerification", docItem.id, user.email)}">Get Premium · ₦5,000</button></div>` : '<p class="membership-note">Your premium membership includes 60 purchase codes each month.</p>'}
         </aside>
       </div>`;
@@ -879,7 +882,7 @@ window.loadAdminDashboard = async function () {
       const d = docItem.data();
       reportsHTML += `
         <div class="result-card">
-          <h3>Concern reported</h3>
+          <h3><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Flag"></use></svg> Concern reported</h3>
           <p><b>Phone:</b> ${escapeHtml(d.phone) || "N/A"}</p>
           <p><b>Reason:</b> ${escapeHtml(d.reason) || "N/A"}</p>
           <p><b>By:</b> ${escapeHtml(d.reporterEmail) || "Unknown"}</p>
@@ -1078,7 +1081,7 @@ window.viewReviews = async function (vendorId) {
       const div = document.createElement("div");
       div.className = "result-card";
       div.innerHTML = `
-        <h3>⭐ ${Number(d.rating) || 0}/10 ${d.verifiedPurchase ? " Purchase-code verified" : ""}</h3>
+        <h3><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Star"></use></svg> ${Number(d.rating) || 0}/10 ${d.verifiedPurchase ? " Purchase-code verified" : ""}</h3>
         <p><b>Pros:</b><br>${escapeHtml(d.pros) || "None"}</p>
         <br>
         <p><b>Cons:</b><br>${escapeHtml(d.cons) || "None"}</p>
@@ -1207,11 +1210,12 @@ window.loadPremiumVendors = async function () {
         const div = document.createElement("div");
         div.className = "premium-vendor-card";
         div.innerHTML = `
-          <h3>${escapeHtml(d.name)}</h3>
-          <p>Category: ${escapeHtml(d.category) || "Others"}</p>
-          <p>Phone: ${escapeHtml(d.phone) || "No phone"}</p>
-          <p>Location: ${escapeHtml(d.location) || "No location"}</p>
-          <p>Trust score: ${Number(trustScore) || 0}%</p>
+          <div class="directory-entry">
+            <div class="business-mark">${d.photoURL ? `<img src="${escapeHtml(d.photoURL)}" alt="" loading="lazy">` : '<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Store"></use></svg>'}</div>
+            <div><h3>${escapeHtml(d.name)}</h3><p>${escapeHtml(d.category) || "Others"} · ${escapeHtml(d.location) || "No location"}</p></div>
+          </div>
+          <p><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Phone"></use></svg> ${escapeHtml(d.phone) || "No phone"}</p>
+          <p><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ShieldCheck"></use></svg> ${Number(trustScore) || 0}% trust score</p>
           <div class="premium-badge">Premium vendor</div><a class="text-link" href="v.html?id=${encodeURIComponent(docItem.id)}">View profile <svg class="arrow-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M4 12 12 4M4 4h8v8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         `;
         container.appendChild(div);
@@ -1220,8 +1224,8 @@ window.loadPremiumVendors = async function () {
 
     if (!found) {
       container.innerHTML = `
-        <div class="card">
-          <p>No premium vendors found in this category.</p>
+        <div class="empty-state">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#Store"></use></svg><h3>No matches yet</h3><p>Try another category or look up a vendor by phone number.</p>
         </div>
       `;
     }
